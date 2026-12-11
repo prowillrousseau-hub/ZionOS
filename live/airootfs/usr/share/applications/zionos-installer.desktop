@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Installer ZionOS
+Comment=Installer ZionOS sur le disque
+Exec=konsole --hold -e sudo /usr/local/bin/zionos-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;

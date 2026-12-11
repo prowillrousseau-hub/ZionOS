@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Crée l'utilisateur "joueur" du live, passe le système en français / AZERTY.
+set -u
+
+# Langue française
+sed -i 's/^#\(fr_FR.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+locale-gen >/dev/null 2>&1
+echo 'LANG=fr_FR.UTF-8' > /etc/locale.conf
+echo 'KEYMAP=fr-latin9' > /etc/vconsole.conf
+ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
+
+# Utilisateur live sans mot de passe
+if ! id joueur &>/dev/null; then
+    useradd -m -G wheel,audio,video,input,storage -s /bin/bash joueur
+    passwd -d joueur >/dev/null
+fi
+
+# Raccourcis sur le bureau
+DESK=/home/joueur/Bureau
+mkdir -p "$DESK"
+for app in zionos-installer zionos-themes zionos-barre steam org.kde.konsole; do
+    [[ -f /usr/share/applications/$app.desktop ]] && cp "/usr/share/applications/$app.desktop" "$DESK/" && chmod +x "$DESK/$app.desktop"
+done
+printf '[Desktop Entry]\nIcon=user-desktop\n' > "$DESK/.directory"
+mkdir -p /home/joueur/.config
+printf 'XDG_DESKTOP_DIR="$HOME/Bureau"\n' > /home/joueur/.config/user-dirs.dirs
+chown -R joueur:joueur /home/joueur
+exit 0

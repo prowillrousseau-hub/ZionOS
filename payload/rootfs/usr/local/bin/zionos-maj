@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# ZionOS - tout mettre à jour en une commande (système, pilotes, Flatpak, GE-Proton)
+echo "==> Système et pilotes"
+sudo pacman -Syu --noconfirm
+echo "==> Applications Flatpak"
+flatpak update -y --noninteractive
+echo "==> GE-Proton"
+/usr/local/bin/zionos-user-setup --update
+echo "Tout est à jour."
+read -rp "Entrée pour fermer..."

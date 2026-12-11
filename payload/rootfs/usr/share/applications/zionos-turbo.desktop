@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZionOS Turbo
+Comment=État des optimisations jeux et mode performance maximale
+Exec=/usr/local/bin/zionos-turbo
+Icon=speedometer
+Terminal=false
+Categories=Game;System;

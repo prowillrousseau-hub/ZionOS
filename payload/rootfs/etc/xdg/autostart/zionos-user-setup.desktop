@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ZionOS - configuration de la session
+Exec=/usr/local/bin/zionos-user-setup
+NoDisplay=true
+X-KDE-autostart-phase=2
+OnlyShowIn=KDE;

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZionOS" }],
+        "Category": "",
+        "Description": "Bureau façon Windows (barre des tâches, bouton Démarrer) en style Matrix",
+        "Id": "org.zionos.desktop",
+        "License": "GPLv2+",
+        "Name": "ZionOS Matrix",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

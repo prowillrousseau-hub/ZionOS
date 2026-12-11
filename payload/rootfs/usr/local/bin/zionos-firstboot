@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# ZionOS - installe les applis Flatpak au 1er démarrage (avec Internet).
+# Ce qui échoue est retenté au démarrage suivant.
+set -u
+for _ in $(seq 1 30); do ping -c1 -W2 flathub.org &>/dev/null && break; sleep 5; done
+ping -c1 -W2 flathub.org &>/dev/null || exit 1
+
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+APPS=(
+  # --- Lanceurs et bibliothèques de jeux ---
+  com.heroicgameslauncher.hgl                 # Epic Games, GOG, Amazon
+  com.usebottles.bottles                      # logiciels Windows isolés
+  page.kramo.Cartridges                       # tous tes jeux dans une seule bibliothèque
+  org.prismlauncher.PrismLauncher             # Minecraft (Java)
+  # --- Outils Proton ---
+  net.davidotek.pupgui2                       # ProtonUp-Qt : versions de Proton-GE
+  com.vysp3r.ProtonPlus                       # ProtonPlus
+  com.github.Matoking.protontricks            # réparer un jeu Steam (DLL, polices...)
+  # --- Social, capture, streaming ---
+  com.discordapp.Discord                      # Discord
+  com.obsproject.Studio                       # OBS : enregistrement / stream
+  com.obsproject.Studio.Plugin.OBSVkCapture   # capture des jeux Vulkan dans OBS
+  com.dec05eba.gpu_screen_recorder            # « Instant Replay » façon ShadowPlay, très léger
+  # --- Sauvegardes ---
+  com.github.mtkennerly.ludusavi              # sauvegarde de toutes tes parties
+  # --- Émulateurs ---
+  org.libretro.RetroArch                      # rétro (NES, SNES, Mega Drive, PS1...)
+  net.pcsx2.PCSX2                             # PlayStation 2
+  net.rpcs3.RPCS3                             # PlayStation 3
+  org.ppsspp.PPSSPP                           # PSP
+  org.DolphinEmu.dolphin-emu                  # GameCube / Wii
+  info.cemu.Cemu                              # Wii U
+  app.xemu.xemu                               # Xbox (première)
+)
+ok=1
+for a in "${APPS[@]}"; do
+    flatpak install -y --noninteractive --or-update --system flathub "$a" || { echo "échec : $a"; ok=0; }
+done
+# OBS + capture Vulkan : couche système requise par le plugin
+flatpak install -y --noninteractive --system flathub org.freedesktop.Platform.VulkanLayer.OBSVkCapture 2>/dev/null || true
+
+if [[ $ok == 1 ]]; then
+    mkdir -p /var/lib/zionos && touch /var/lib/zionos/firstboot.done
+fi

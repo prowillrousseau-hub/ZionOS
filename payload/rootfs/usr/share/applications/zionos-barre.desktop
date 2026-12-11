@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Barre des tâches ZionOS
+Comment=Disposition Windows 11 ou Windows 10
+Exec=/usr/local/bin/zionos-barre
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;

@@ -1,0 +1,13 @@
+[Unit]
+Description=ZionOS - fin d'installation au premier démarrage (Flatpak)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/zionos/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/zionos-firstboot
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target

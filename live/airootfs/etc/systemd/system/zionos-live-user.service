@@ -1,0 +1,12 @@
+[Unit]
+Description=ZionOS - préparation de la session live (utilisateur, langue)
+Before=display-manager.service systemd-user-sessions.service
+After=systemd-tmpfiles-setup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/zionos-live-user
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

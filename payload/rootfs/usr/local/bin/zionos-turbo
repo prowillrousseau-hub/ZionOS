@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# =================================================================
+#  ZionOS Turbo - état des optimisations jeux + bouton "tout à fond"
+#  zionos-turbo          -> fenêtre
+#  zionos-turbo --texte  -> état dans le terminal
+#  zionos-turbo --activer-> force le mode performance maximale
+# =================================================================
+ok()  { echo "✅ $1 : $2"; }
+ko()  { echo "❌ $1 : $2"; }
+
+etat() {
+    ok "Noyau" "$(uname -r)"
+    if grep -q '^\[cachyos' /etc/pacman.conf 2>/dev/null; then ok "Paquets CachyOS (optimisés Zen)" "actifs"
+    else ko "Paquets CachyOS" "non (Arch standard)"; fi
+    s=$(cat /sys/kernel/sched_ext/root/ops 2>/dev/null)
+    [[ -n "$s" ]] && ok "Ordonnanceur jeux" "scx_$s" || ko "Ordonnanceur jeux" "inactif (ordonnanceur normal)"
+    [[ -e /dev/ntsync ]] && ok "NTSYNC (sync Windows native)" "actif" || ko "NTSYNC" "absent"
+    p=$(powerprofilesctl get 2>/dev/null)
+    [[ "$p" == performance ]] && ok "Profil d'énergie" "performance" || ko "Profil d'énergie" "${p:-inconnu}"
+    ap=$(cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null)
+    epp=$(cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)
+    [[ -n "$ap" ]] && ok "Pilote CPU AMD" "amd-pstate $ap / $epp" || ko "Pilote CPU AMD" "amd-pstate introuvable"
+    g=$(vulkaninfo --summary 2>/dev/null | grep -m1 -E 'deviceName' | sed 's/.*= //')
+    d=$(vulkaninfo --summary 2>/dev/null | grep -m1 -E 'driverInfo' | sed 's/.*= //')
+    [[ -n "$g" ]] && ok "Carte graphique" "$g (Mesa $d)" || ko "Carte graphique" "Vulkan introuvable"
+    swapon --show 2>/dev/null | grep -q zram && ok "Swap compressé (zram)" "actif" || ko "Swap compressé (zram)" "inactif"
+    [[ $(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null) == bbr ]] && ok "Réseau (BBR)" "actif" || ko "Réseau (BBR)" "inactif"
+    if ! command -v gamemoded >/dev/null; then ko "GameMode" "non installé"
+    elif gamemoded -s 2>/dev/null | grep -q "is active"; then ok "GameMode" "en cours (un jeu tourne)"
+    else ok "GameMode" "prêt (s'active au lancement d'un jeu)"; fi
+    n=$(ls "$HOME/.local/share/Steam/compatibilitytools.d" 2>/dev/null | grep -c GE-Proton)
+    [[ $n -gt 0 ]] && ok "GE-Proton pour Steam" "installé" || ko "GE-Proton pour Steam" "pas encore (lance « Mettre à jour ZionOS »)"
+}
+
+activer() {
+    powerprofilesctl set performance 2>/dev/null
+    dbus-send --system --print-reply --dest=org.scx.Loader /org/scx/Loader \
+        org.scx.Loader.SwitchScheduler string:scx_lavd uint32:1 >/dev/null 2>&1
+    notify-send -a ZionOS -i applications-games "ZionOS Turbo" "Performance maximale activée" 2>/dev/null
+}
+
+case "${1:-}" in
+    --texte)   etat ;;
+    --activer) activer; etat ;;
+    *)
+        txt=$(etat)
+        if kdialog --title "ZionOS Turbo" --yes-label "Tout à fond" --no-label "Fermer" \
+                   --yesno "$(printf 'État des optimisations jeux :\n\n%s\n\nForcer la performance maximale maintenant ?' "$txt")"; then
+            activer
+            kdialog --title "ZionOS Turbo" --msgbox "$(etat)"
+        fi ;;
+esac

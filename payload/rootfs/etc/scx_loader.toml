@@ -1,0 +1,4 @@
+# ZionOS - ordonnanceur processeur spécial jeux (sched-ext)
+# scx_lavd : conçu pour la latence en jeu (développé pour le Steam Deck)
+default_sched = "scx_lavd"
+default_mode = "Gaming"

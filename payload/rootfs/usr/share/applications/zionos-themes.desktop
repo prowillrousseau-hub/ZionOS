@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Thèmes ZionOS
+Comment=Changer d'esthétique (10 thèmes)
+Exec=/usr/local/bin/zionos-themes
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;

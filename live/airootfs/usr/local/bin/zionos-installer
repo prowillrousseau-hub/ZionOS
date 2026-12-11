@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# =================================================================
+#  ZionOS - installeur
+#  1) archinstall s'occupe du disque, de l'utilisateur, du chargeur
+#  2) ce script installe ensuite TOUT ZionOS automatiquement
+# =================================================================
+[[ $EUID -ne 0 ]] && exec sudo "$0" "$@"
+set -u
+B='\033[1m'; R='\033[1;31m'; G='\033[1;32m'; C='\033[1;36m'; N='\033[0m'
+
+clear
+echo -e "${G}"
+cat <<'EOF'
+  ███████╗██╗ ██████╗ ███╗   ██╗
+  ╚══███╔╝██║██╔═══██╗████╗  ██║
+    ███╔╝ ██║██║   ██║██╔██╗ ██║   O S
+   ███╔╝  ██║██║   ██║██║╚██╗██║
+  ███████╗██║╚██████╔╝██║ ╚████║   Installeur
+  ╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+EOF
+echo -e "${N}"
+echo -e "${R}ATTENTION - LIS CECI AVANT DE CONTINUER${N}"
+echo -e " - Garde Windows pour FiveM : son anti-triche refuse Linux."
+echo -e "   ${B}Le plus sûr : installer ZionOS sur un SSD séparé.${N}"
+echo -e " - Dans archinstall, à « Disk configuration », choisis le BON disque."
+echo -e "   « Best-effort default layout » EFFACE TOUT le disque choisi."
+echo -e " - Choix conseillés dans archinstall :"
+echo -e "     Bootloader   : ${B}Grub${N} (détecte Windows automatiquement)"
+echo -e "     Kernels      : ${B}linux-zen${N}"
+echo -e "     Profile      : Desktop > ${B}KDE Plasma${N}"
+echo -e "     Network      : ${B}NetworkManager${N}"
+echo -e "     Audio        : ${B}Pipewire${N}"
+echo -e "     Locale       : fr_FR.UTF-8 / clavier fr"
+echo -e "   (si tu oublies quelque chose, ZionOS le complète après)"
+echo -e " - Il faut être connecté à Internet (câble conseillé)."
+echo
+read -rp "Tape OUI en majuscules pour lancer l'installation : " ans
+[[ "$ans" == "OUI" ]] || { echo "Annulé."; exit 1; }
+
+ping -c1 -W3 archlinux.org &>/dev/null || { echo -e "${R}Pas d'Internet. Connecte-toi (icône réseau en bas à droite) puis relance.${N}"; exit 1; }
+
+echo -e "\n${C}==> Étape 1/2 : archinstall${N}"
+archinstall
+
+TARGET=/mnt
+if [[ ! -f $TARGET/etc/arch-release ]]; then
+    echo -e "${R}Le système installé n'est pas monté sur /mnt.${N}"
+    lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS
+    read -rp "Partition racine installée (ex: /dev/nvme1n1p2), vide pour annuler : " part
+    [[ -z "$part" ]] && exit 1
+    fstype=$(lsblk -no FSTYPE "$part")
+    if [[ "$fstype" == "btrfs" ]]; then mount -o subvol=@ "$part" $TARGET; else mount "$part" $TARGET; fi
+    arch-chroot $TARGET mount -a 2>/dev/null
+    [[ -f $TARGET/etc/arch-release ]] || { echo -e "${R}Système introuvable sur $part.${N}"; exit 1; }
+fi
+
+echo -e "\n${C}==> Étape 2/2 : installation de ZionOS (Wine, Proton, Steam, pilotes AMD, thèmes...)${N}"
+mkdir -p $TARGET/opt/zionos
+rm -rf $TARGET/opt/zionos/payload
+cp -r /opt/zionos/payload $TARGET/opt/zionos/
+arch-chroot $TARGET /bin/bash /opt/zionos/payload/postinstall.sh 2>&1 | tee $TARGET/var/log/zionos-install.log
+
+echo
+echo -e "${G}Installation terminée !${N} Retire la clé USB puis redémarre."
+echo "Au premier démarrage, ZionOS finit de s'installer tout seul (Bottles, Heroic, GE-Proton) : laisse Internet branché."
+read -rp "Redémarrer maintenant ? (o/N) " r
+[[ "$r" =~ ^[oO]$ ]] && { umount -R $TARGET; reboot; }

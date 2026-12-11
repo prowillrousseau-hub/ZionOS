@@ -1,0 +1,1 @@
+joueur ALL=(ALL:ALL) NOPASSWD: ALL

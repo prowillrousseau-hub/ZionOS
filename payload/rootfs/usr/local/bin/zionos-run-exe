@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# =================================================================
+#  ZionOS - lance n'importe quel .exe / .msi / .bat d'un double-clic
+#  Priorité : Proton-GE via umu (DXVK + VKD3D intégrés = DirectX 9→12)
+#  Repli    : Wine-staging avec DXVK/VKD3D
+# =================================================================
+f="${1:-}"
+[[ -z "$f" ]] && { kdialog --error "Aucun fichier à lancer." 2>/dev/null; exit 1; }
+f="$(realpath "$f")"
+cd "$(dirname "$f")" || exit 1
+
+GM=(); command -v gamemoderun >/dev/null && GM=(gamemoderun)
+export PROTON_USE_NTSYNC=1 PROTON_FSR4_UPGRADE=1
+
+case "${f,,}" in
+    *.msi) ARGS=(msiexec /i "$f") ;;
+    *.bat|*.cmd) ARGS=(cmd /c "$f") ;;
+    *) ARGS=("$f") ;;
+esac
+
+if command -v umu-run >/dev/null; then
+    export WINEPREFIX="$HOME/.local/share/zionos/prefix-proton"
+    export GAMEID="${GAMEID:-umu-default}" PROTONPATH="${PROTONPATH:-GE-Proton}"
+    mkdir -p "$WINEPREFIX"
+    if [[ "${ARGS[0]}" == "$f" ]]; then
+        exec "${GM[@]}" umu-run "$f" "${@:2}"
+    else
+        exec "${GM[@]}" umu-run "${ARGS[@]}"
+    fi
+else
+    export WINEPREFIX="$HOME/.wine"
+    exec "${GM[@]}" wine "${ARGS[@]}" "${@:2}"
+fi

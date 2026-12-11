@@ -1,0 +1,7 @@
+[Default Applications]
+application/x-ms-dos-executable=zionos-run-exe.desktop
+application/x-msdownload=zionos-run-exe.desktop
+application/x-msdos-program=zionos-run-exe.desktop
+application/vnd.microsoft.portable-executable=zionos-run-exe.desktop
+application/x-msi=zionos-run-exe.desktop
+application/x-bat=zionos-run-exe.desktop

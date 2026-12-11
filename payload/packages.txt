@@ -1,0 +1,122 @@
+# ================================================================
+#  ZionOS - liste des paquets (ISO live + système installé)
+#  Les paquets introuvables dans les dépôts sont ignorés
+#  automatiquement (avec un avertissement), le build ne casse pas.
+# ================================================================
+
+# --- Bureau KDE Plasma 6 ---
+plasma-meta
+sddm
+konsole
+dolphin
+ark
+kate
+spectacle
+gwenview
+okular
+kdialog
+kcalc
+partitionmanager
+firefox
+xdg-desktop-portal-kde
+
+# --- Réseau / son / bluetooth ---
+networkmanager
+pipewire
+pipewire-pulse
+pipewire-alsa
+pipewire-jack
+wireplumber
+lib32-pipewire
+bluez
+bluez-utils
+
+# --- Carte graphique AMD RDNA4 (RX 9070 XT) : pilotes Mesa RADV ---
+mesa
+lib32-mesa
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+vulkan-tools
+mesa-utils
+amd-ucode
+linux-firmware
+# Remplaçant d'AMD Adrenalin : OC, undervolt, courbe des ventilateurs
+lact
+
+# --- Couche de compatibilité Windows ---
+ntsync-autoload
+vkd3d
+lib32-vkd3d
+wine-staging
+wine-mono
+wine-gecko
+winetricks
+umu-launcher
+lib32-gnutls
+lib32-libpulse
+lib32-openal
+lib32-sdl2-compat
+lib32-libxcomposite
+lib32-libxinerama
+lib32-ocl-icd
+cabextract
+
+# --- Jeux ---
+steam
+lutris
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+gamescope
+goverlay
+vulkan-mesa-layers
+lib32-vulkan-mesa-layers
+protontricks
+
+# --- Optimisations système jeux ---
+scx-scheds
+scx-tools
+zram-generator
+power-profiles-daemon
+cpupower
+
+# --- Périphériques gaming (manettes, souris, RGB) ---
+antimicrox
+piper
+solaar
+openrgb
+
+# --- Applis en Flatpak (Bottles, Heroic, ProtonUp-Qt installés au 1er démarrage) ---
+flatpak
+
+# --- Machine virtuelle Windows (pour les logiciels qui refusent Wine) ---
+qemu-desktop
+virt-manager
+libvirt
+dnsmasq
+edk2-ovmf
+swtpm
+
+# --- Outils ---
+ntfs-3g
+exfatprogs
+dosfstools
+gparted
+fastfetch
+htop
+curl
+jq
+unzip
+p7zip
+libnotify
+os-prober
+archinstall
+
+# --- Polices (dont polices compatibles Windows) ---
+noto-fonts
+noto-fonts-emoji
+ttf-liberation
+ttf-dejavu

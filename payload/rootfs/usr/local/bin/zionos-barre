@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# ZionOS - choisir la barre des tâches façon Windows
+# Usage : zionos-barre win11   (bouton Démarrer + icônes au centre)
+#         zionos-barre win10   (bouton Démarrer à gauche)
+#         zionos-barre         (fenêtre de choix)
+JS=/usr/share/plasma/look-and-feel/org.zionos.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
+style="${1:-}"
+if [[ -z "$style" ]]; then
+    style=$(kdialog --title "Barre des tâches" --radiolist "Disposition :" \
+        win11 "Comme Windows 11 (centrée)" on \
+        win10 "Comme Windows 10 (à gauche)" off) || exit 0
+fi
+[[ "$style" =~ ^win1[01]$ ]] || { echo "Choix possibles : win10, win11"; exit 1; }
+script=$(sed "s/^var STYLE = .*/var STYLE = \"$style\";/" "$JS")
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$script" >/dev/null \
+    && notify-send -a ZionOS -i preferences-desktop "Barre des tâches" "Disposition $style appliquée" 2>/dev/null

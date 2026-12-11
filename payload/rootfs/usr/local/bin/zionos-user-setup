@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# =================================================================
+#  ZionOS - configuration de la session (une fois par utilisateur)
+#  - installe la dernière version de GE-Proton pour Steam
+#  - prépare le préfixe Wine avec DXVK + VKD3D (DirectX 9 à 12)
+#  - message de bienvenue
+#  Relancer avec --update pour mettre GE-Proton à jour.
+# =================================================================
+set -u
+MARK="$HOME/.local/share/zionos/.setup-done"
+[[ "${1:-}" != "--update" && -f "$MARK" ]] && exit 0
+mkdir -p "$(dirname "$MARK")"
+notify() { notify-send -a ZionOS -i applications-games "ZionOS" "$1" 2>/dev/null || true; }
+
+for i in $(seq 1 24); do ping -c1 -W2 github.com &>/dev/null && break; sleep 5; done
+
+install_ge_proton() {
+    local dest="$HOME/.local/share/Steam/compatibilitytools.d"
+    mkdir -p "$dest"
+    local url
+    url=$(curl -fsSL https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest \
+          | jq -r '.assets[] | select(.name|endswith(".tar.gz")) | .browser_download_url' | head -1)
+    [[ -z "$url" || "$url" == null ]] && return 1
+    local name; name=$(basename "$url" .tar.gz)
+    [[ -d "$dest/$name" ]] && return 0
+    notify "Téléchargement de $name pour Steam..."
+    curl -fsSL "$url" | tar -xz -C "$dest" && notify "$name installé. Dans Steam : Paramètres > Compatibilité."
+}
+
+setup_wine_prefix() {
+    [[ -d "$HOME/.wine/drive_c" ]] && return 0
+    notify "Préparation de la couche Windows (DirectX via Vulkan)..."
+    WINEPREFIX="$HOME/.wine" WINEDEBUG=-all wineboot -u &>/dev/null
+    WINEPREFIX="$HOME/.wine" winetricks -q --unattended dxvk vkd3d corefonts &>/dev/null
+}
+
+if [[ "${1:-}" != "--update" ]]; then /usr/local/bin/zionos-themes matrice; fi   # thème par défaut
+install_ge_proton
+if [[ "${1:-}" == "--update" ]]; then exit 0; fi
+setup_wine_prefix
+touch "$MARK"
+
+kdialog --title "Bienvenue sur ZionOS" --msgbox "$(cat <<'EOF'
+Wake up, joueur... Bienvenue sur ZionOS.
+
+• Programmes Windows : double-clique sur un .exe ou un .msi, c'est tout.
+• Steam : Paramètres > Compatibilité > coche « Activer Steam Play pour tous les autres titres », puis choisis GE-Proton.
+• Epic / GOG : ouvre Heroic Games Launcher.
+• Logiciel récalcitrant : essaie Bottles, sinon la machine virtuelle Windows (Gestionnaire de machines virtuelles).
+• Carte graphique (OC, ventilateurs, undervolt) : application LACT.
+• Changer de look : « Thèmes ZionOS » ; barre façon Windows 10 ou 11 : « Barre des tâches ZionOS ».
+• Touche Windows : ouvre le menu Démarrer.
+• Optimisations jeux : appli « ZionOS Turbo » (état + bouton « Tout à fond »).
+• FPS en jeu : option de lancement Steam  mangohud gamemoderun %command%  (Maj droite + F12 pour afficher/masquer)
+• Tous tes jeux au même endroit : Cartridges. Replay instantané : GPU Screen Recorder.
+
+Rappel : FiveM et les jeux à anti-triche noyau (Valorant, CoD, Fortnite...) restent sur Windows.
+EOF
+)" 2>/dev/null &

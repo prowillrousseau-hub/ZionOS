@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# ZionOS - sélecteur des 10 esthétiques (couleurs + fond d'écran + style Plasma)
+# Usage : zionos-themes            -> fenêtre de choix
+#         zionos-themes neon       -> applique directement un thème
+LIST=/usr/share/zionos/themes/themes.txt
+apply() {
+    IFS='|' read -r id name scheme ptheme wall < <(grep "^$1|" "$LIST")
+    [[ -z "${id:-}" ]] && { echo "Thème inconnu : $1"; exit 1; }
+    plasma-apply-desktoptheme "$ptheme" >/dev/null 2>&1
+    # si KDE croit le thème déjà actif, il n'écrit pas les couleurs : on force
+    plasma-apply-colorscheme BreezeDark >/dev/null 2>&1
+    plasma-apply-colorscheme "$scheme" >/dev/null 2>&1
+    plasma-apply-wallpaperimage "$wall" >/dev/null 2>&1
+    notify-send -a ZionOS -i preferences-desktop-theme "Thème appliqué" "$name" 2>/dev/null
+}
+if [[ -n "${1:-}" ]]; then apply "$1"; exit; fi
+args=()
+while IFS='|' read -r id name _ _ _; do args+=("$id" "$name" "$([[ $id == matrice ]] && echo on || echo off)"); done < "$LIST"
+choice=$(kdialog --title "Thèmes ZionOS" --radiolist "Choisis ton esthétique :" "${args[@]}") || exit 0
+apply "$choice"

@@ -1,0 +1,10 @@
+neon|Néon|ZionNeon|default|/usr/share/wallpapers/ZionOS/neon.jpg
+patrouille|Patrouille|ZionPatrouille|default|/usr/share/wallpapers/ZionOS/patrouille.jpg
+biolum|Bioluminescence|ZionBiolum|default|/usr/share/wallpapers/ZionOS/biolum.jpg
+carbone|Rouge Carbone|ZionCarbone|default|/usr/share/wallpapers/ZionOS/carbone.jpg
+arctique|Arctique|ZionArctique|default|/usr/share/wallpapers/ZionOS/arctique.jpg
+synthwave|Synthwave|ZionSynthwave|default|/usr/share/wallpapers/ZionOS/synthwave.jpg
+matrice|Matrice|ZionMatrice|default|/usr/share/wallpapers/ZionOS/matrice.jpg
+imperial|Or Impérial|ZionImperial|default|/usr/share/wallpapers/ZionOS/imperial.jpg
+sakura|Sakura|ZionSakura|default|/usr/share/wallpapers/ZionOS/sakura.jpg
+papier|Papier|ZionPapier|default|/usr/share/wallpapers/ZionOS/papier.jpg

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lanceur Windows ZionOS
+Comment=Lance les programmes Windows (.exe, .msi, .bat) avec Proton / Wine
+Exec=/usr/local/bin/zionos-run-exe %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msdos-program;application/x-msi;application/x-ms-shortcut;application/x-bat;application/vnd.microsoft.portable-executable;
+Categories=System;Emulator;

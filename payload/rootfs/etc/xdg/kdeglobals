@@ -1,0 +1,6 @@
+[KDE]
+LookAndFeelPackage=org.zionos.desktop
+SingleClick=false
+
+[Icons]
+Theme=breeze-dark
