@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# =================================================================
+#  ZionOS - mise à niveau de la session en cours (une seule ligne) :
+#    curl -L raw.githubusercontent.com/prowillrousseau-hub/ZionOS/main/z | bash
+#  - tout en français, heure de Paris
+#  - tous les pilotes gaming (AMD, Intel, Vulkan, OpenCL, audio, manettes)
+#  - pilotes VirtualBox (écran à la bonne taille)
+#  - jeux gratuits de test : SuperTux (2D, très léger) et SuperTuxKart (3D)
+# =================================================================
+set -u
+G='\033[1;32m'; N='\033[0m'
+etape() { echo -e "\n${G}==> $*${N}"; }
+
+etape "Plus d'espace pour la session (sinon « No space left on device »)"
+if mountpoint -q /run/archiso/cowspace; then
+    sudo mount -o remount,size=6G /run/archiso/cowspace && df -h /run/archiso/cowspace | tail -1
+fi
+
+etape "Français + heure de Paris"
+sudo sed -i 's/^#\(fr_FR.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+sudo locale-gen >/dev/null
+sudo localectl set-locale LANG=fr_FR.UTF-8
+sudo localectl set-keymap fr-latin9 2>/dev/null || sudo localectl set-keymap fr
+sudo localectl set-x11-keymap fr
+sudo timedatectl set-timezone Europe/Paris
+sudo timedatectl set-ntp true
+if command -v kwriteconfig6 >/dev/null; then
+    kwriteconfig6 --file plasma-localerc --group Formats --key LANG fr_FR.UTF-8
+    kwriteconfig6 --file plasma-localerc --group Translations --key LANGUAGE fr
+    kwriteconfig6 --file kxkbrc --group Layout --key LayoutList fr
+    kwriteconfig6 --file kxkbrc --group Layout --key Use true
+fi
+timedatectl | grep -E "Local time|Heure locale|Time zone|Fuseau"
+
+etape "Mise à jour de la liste des paquets"
+sudo pacman -Sy --noconfirm archlinux-keyring
+
+PAQUETS=(
+  # Carte graphique AMD (ta RX 9070 XT) + Intel, 32 et 64 bits
+  mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon vulkan-intel lib32-vulkan-intel
+  vulkan-icd-loader lib32-vulkan-icd-loader vulkan-mesa-layers lib32-vulkan-mesa-layers
+  xf86-video-amdgpu intel-media-driver libva-utils vulkan-tools mesa-utils
+  opencl-mesa lib32-opencl-mesa
+  # Firmwares (carte graphique, Wi-Fi, son)
+  linux-firmware amd-ucode sof-firmware alsa-firmware alsa-ucm-conf
+  # Couche Windows + jeux
+  wine-staging wine-mono wine-gecko winetricks vkd3d lib32-vkd3d ntsync-autoload
+  steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope
+  # Manettes, souris, RGB
+  bluez bluez-utils antimicrox piper openrgb
+  # VirtualBox (écran à la bonne taille, presse-papiers)
+  virtualbox-guest-utils
+  # Français partout
+  firefox-i18n-fr hunspell-fr
+  # Jeux gratuits de test
+  supertux supertuxkart
+  7zip
+)
+DISPO=()
+for p in "${PAQUETS[@]}"; do
+    pacman -Si "$p" &>/dev/null && DISPO+=("$p") || echo "ignoré (introuvable) : $p"
+done
+
+etape "Installation de ${#DISPO[@]} paquets (pilotes, jeux, langue) - quelques minutes"
+sudo pacman -S --noconfirm --needed "${DISPO[@]}" || {
+    echo "Installation groupée refusée, paquet par paquet..."
+    for p in "${DISPO[@]}"; do sudo pacman -S --noconfirm --needed "$p" || echo "ÉCHEC : $p"; done
+}
+
+etape "Pilotes VirtualBox"
+if systemd-detect-virt -q; then
+    sudo systemctl enable --now vboxservice.service 2>/dev/null && echo "vboxservice actif"
+    (VBoxClient-all &>/dev/null &) || true
+fi
+
+etape "Raccourcis des jeux sur le bureau"
+BUREAU="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Bureau")"
+mkdir -p "$BUREAU"
+for d in supertux2 supertuxkart; do
+    f=$(ls /usr/share/applications/*"$d"*.desktop 2>/dev/null | head -1)
+    [[ -n "$f" ]] && cp "$f" "$BUREAU/" && chmod +x "$BUREAU/$(basename "$f")" && echo "raccourci : $(basename "$f")"
+done
+
+etape "Vérification"
+echo "Langue  : $(localectl status | grep -m1 LANG)"
+echo "Heure   : $(date '+%A %d %B %Y, %H:%M') (Europe/Paris)"
+vulkaninfo --summary 2>/dev/null | grep -m2 -E "deviceName|driverName" || echo "Vulkan : carte virtuelle (normal dans VirtualBox)"
+for j in supertux2 supertuxkart; do command -v "$j" >/dev/null && echo "Jeu installé : $j"; done
+
+notify-send -a ZionOS -i applications-games "ZionOS" "Pilotes, jeux et français installés" 2>/dev/null
+echo -e "\n${G}Terminé ! Lance SuperTux depuis le bureau.${N}"
+echo "Note : en mode clé USB / live, tout ceci disparaît à l'extinction de la machine."
